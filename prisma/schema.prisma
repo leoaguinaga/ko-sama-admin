@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProjectType {
+  RESIDENTIAL
+  COMMERCIAL
+  PUBLIC
+  HOSPITALITY
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  VISIT_SCHEDULED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+enum LeadSource {
+  WEB_FORM
+  WHATSAPP
+  REFERRAL
+  OTHER
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+// ── Better-Auth ────────────────────────────────────────────────
+
+model User {
+  id            String     @id
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  role          Role       @default(EDITOR)
+  active        Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  notes         LeadNote[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ── CMS: Proyectos y Ajustes del Sitio ─────────────────────────
+
+model Project {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  type        ProjectType
+  status      ProjectStatus  @default(DRAFT)
+  featured    Boolean        @default(false)
+  sortOrder   Int            @default(0)
+  client      String?
+  location    String
+  lat         Float?
+  lng         Float?
+  year        Int
+  areaM2      Int?
+  scope       String?
+  summary     String
+  body        String[]       @default([])
+  seoTitle    String?
+  seoDesc     String?
+  coverId     String?        @unique
+  cover       ProjectImage?  @relation("ProjectCover", fields: [coverId], references: [id], onDelete: SetNull)
+  images      ProjectImage[] @relation("ProjectImages")
+  beforeAfter BeforeAfter[]
+  leadId      String?
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation("ProjectImages", fields: [projectId], references: [id], onDelete: Cascade)
+  coverOf   Project? @relation("ProjectCover")
+  r2Key     String
+  url       String
+  width     Int?
+  height    Int?
+  alt       String
+  caption   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([projectId, sortOrder])
+}
+
+model BeforeAfter {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  beforeKey String
+  beforeUrl String
+  afterKey  String
+  afterUrl  String
+  alt       String
+  demo      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model SiteSettings {
+  id         Int      @id @default(1)
+  name       String   @default("Ko-Sama")
+  tagline    String   @default("Arquitectos")
+  founded    Int      @default(2014)
+  city       String   @default("Chiclayo")
+  phone      String
+  whatsapp   String
+  email      String
+  address    String
+  hours      String
+  instagram  String?
+  stats      Json     @default("[]")
+  places     Json     @default("[]")
+  clients    Json     @default("[]")
+  process    Json     @default("[]")
+  founder    Json     @default("{}")
+  heroImages Json     @default("[]")
+  legal      Json     @default("{}")
+  updatedAt  DateTime @updatedAt
+}
+
+// ── CRM: Leads y Propuestas ────────────────────────────────────
+
+model Lead {
+  id           String       @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  projectType  ProjectType?
+  city         String?
+  areaM2       Int?
+  message      String?
+  service      String?
+  space        String?
+  areaRange    String?
+  siteState    String?
+  timeline     String?
+  budget       String?
+  contactPref  String?
+  source       LeadSource   @default(WEB_FORM)
+  status       LeadStatus   @default(NEW)
+  nextAction   String?
+  nextActionAt DateTime?
+  lostReason   String?
+  utm          Json?
+  notes        LeadNote[]
+  proposals    Proposal[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model Proposal {
+  id        String         @id @default(cuid())
+  leadId    String
+  lead      Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  version   Int            @default(1)
+  title     String?
+  amountPen Decimal        @db.Decimal(12, 2)
+  fileKey   String?
+  fileUrl   String?
+  notes     String?
+  status    ProposalStatus @default(DRAFT)
+  sentAt    DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([leadId, version])
+}
