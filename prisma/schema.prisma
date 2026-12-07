@@ -19,10 +19,10 @@ enum ProjectStatus {
 }
 
 enum ProjectType {
-  RESIDENTIAL
-  COMMERCIAL
-  PUBLIC
-  HOSPITALITY
+  HOUSE         // Viviendas
+  COUNTRY_HOUSE // Casas de campo y playa
+  BUILDING      // Edificios
+  INTERIOR      // Interiores
   OTHER
 }
 
@@ -129,7 +129,7 @@ model Project {
   location    String
   lat         Float?
   lng         Float?
-  year        Int
+  year        Int?
   areaM2      Int?
   scope       String?
   summary     String

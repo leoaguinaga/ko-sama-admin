@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { ProjectForm } from "../project-form";
+import type { ProjectType } from "@/lib/generated/prisma/client";
 
 export const instant = false;
 
@@ -16,7 +17,7 @@ export default async function NuevoProyectoPage({
     | {
         name?: string;
         location?: string;
-        type?: "RESIDENTIAL" | "COMMERCIAL" | "PUBLIC" | "HOSPITALITY" | "OTHER";
+        type?: ProjectType;
         areaM2?: number | null;
         client?: string | null;
         scope?: string | null;
@@ -31,7 +32,7 @@ export default async function NuevoProyectoPage({
       prefill = {
         name: `Proyecto ${lead.name}`,
         location: lead.city ?? "",
-        type: lead.projectType ?? "RESIDENTIAL",
+        type: lead.projectType ?? "HOUSE",
         areaM2: lead.areaM2,
         client: lead.name,
         scope: lead.service ?? "Diseño y construcción",

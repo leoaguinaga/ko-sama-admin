@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { PROJECT_TYPE_LABELS, PROJECT_TYPES } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { R2Uploader, type UploadedFile } from "@/components/admin/r2-uploader";
 import { slugify } from "@/lib/constants";
@@ -176,12 +177,12 @@ export function ProjectForm({ project, prefill }: Props) {
 
               <div className="space-y-1.5">
                 <Label htmlFor="type">Tipo de obra *</Label>
-                <Select id="type" name="type" defaultValue={project?.type ?? prefill?.type ?? "RESIDENTIAL"}>
-                  <option value="RESIDENTIAL">Residencial</option>
-                  <option value="COMMERCIAL">Empresa</option>
-                  <option value="PUBLIC">Espacio público</option>
-                  <option value="HOSPITALITY">Hospedaje</option>
-                  <option value="OTHER">Otro</option>
+                <Select id="type" name="type" defaultValue={project?.type ?? prefill?.type ?? "HOUSE"}>
+                  {PROJECT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {PROJECT_TYPE_LABELS[t]}
+                    </option>
+                  ))}
                 </Select>
               </div>
 
@@ -197,13 +198,15 @@ export function ProjectForm({ project, prefill }: Props) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="year">Año *</Label>
+                <Label htmlFor="year">Año</Label>
                 <Input
                   id="year"
                   name="year"
                   type="number"
-                  required
-                  defaultValue={project?.year ?? new Date().getFullYear()}
+                  min={1950}
+                  max={2100}
+                  defaultValue={project?.year ?? ""}
+                  placeholder={String(new Date().getFullYear())}
                 />
               </div>
 

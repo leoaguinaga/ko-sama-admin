@@ -6,11 +6,14 @@ import type {
   ProposalStatus,
 } from "./generated/prisma/client";
 
+/** Categorías del portafolio, en el orden en que se muestran. */
+export const PROJECT_TYPES = ["HOUSE", "COUNTRY_HOUSE", "BUILDING", "INTERIOR", "OTHER"] as const satisfies readonly ProjectType[];
+
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
-  RESIDENTIAL: "Residencial",
-  COMMERCIAL: "Empresa",
-  PUBLIC: "Espacio público",
-  HOSPITALITY: "Hospedaje",
+  HOUSE: "Vivienda",
+  COUNTRY_HOUSE: "Casa de campo y playa",
+  BUILDING: "Edificio",
+  INTERIOR: "Interiores",
   OTHER: "Otro",
 };
 
@@ -52,27 +55,22 @@ export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
   REJECTED: "Rechazada",
 };
 
-/** Convierte etiquetas en español del front-office al enum ProjectType de Prisma. */
+/** Convierte etiquetas en español (front-office, formulario de leads, carpetas) al enum ProjectType. */
 export function parseProjectType(input?: string | null): ProjectType {
-  const normalized = (input ?? "").trim().toLowerCase();
-  if (normalized === "residential" || normalized === "residencial" || normalized === "vivienda") {
-    return "RESIDENTIAL";
+  const normalized = (input ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if ((PROJECT_TYPES as readonly string[]).includes(normalized.toUpperCase())) {
+    return normalized.toUpperCase() as ProjectType;
   }
-  if (normalized === "commercial" || normalized === "empresa" || normalized === "comercial") {
-    return "COMMERCIAL";
+  if (/casa(s)? de (campo|playa)|campo|playa|bungalow/.test(normalized)) return "COUNTRY_HOUSE";
+  if (/interior|cocina|terraza|remodelacion de ambiente/.test(normalized)) return "INTERIOR";
+  if (/edificio|condominio|multifamiliar|empresa|comercial|oficina|hotel|hospedaje|restaurante|espacio publico|institucion|clinica|colegio/.test(normalized)) {
+    return "BUILDING";
   }
-  if (
-    normalized === "public" ||
-    normalized === "espacio público" ||
-    normalized === "espacio publico" ||
-    normalized === "institución" ||
-    normalized === "institucion"
-  ) {
-    return "PUBLIC";
-  }
-  if (normalized === "hospitality" || normalized === "hospedaje" || normalized === "hotel") {
-    return "HOSPITALITY";
-  }
+  if (/vivienda|residencial|casa|departamento|duplex/.test(normalized)) return "HOUSE";
   return "OTHER";
 }
 

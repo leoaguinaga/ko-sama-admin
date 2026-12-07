@@ -12,6 +12,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:base": "tsx scripts/seed-base.ts",
     "user:create": "tsx scripts/create-user.ts"
   },
   "dependencies": {
@@ -46,6 +47,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
     "prisma": "7.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

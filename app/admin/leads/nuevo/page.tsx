@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { createManualLeadAction } from "../actions";
+import { PROJECT_TYPE_LABELS, PROJECT_TYPES } from "@/lib/constants";
 
 export const instant = false;
 
@@ -70,12 +71,12 @@ export default async function NuevoLeadPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="projectType">Tipo de obra</Label>
-              <Select id="projectType" name="projectType" defaultValue="RESIDENTIAL">
-                <option value="RESIDENTIAL">Residencial</option>
-                <option value="COMMERCIAL">Empresa</option>
-                <option value="PUBLIC">Espacio público</option>
-                <option value="HOSPITALITY">Hospedaje</option>
-                <option value="OTHER">Otro</option>
+              <Select id="projectType" name="projectType" defaultValue="HOUSE">
+                {PROJECT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {PROJECT_TYPE_LABELS[t]}
+                  </option>
+                ))}
               </Select>
             </div>
             <div className="space-y-1.5">

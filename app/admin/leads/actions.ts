@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { deleteR2Object } from "@/lib/r2";
+import { PROJECT_TYPES } from "@/lib/constants";
 import type { LeadSource, LeadStatus, ProjectType, ProposalStatus } from "@/lib/generated/prisma/client";
 
 const manualLeadSchema = z.object({
@@ -13,7 +14,7 @@ const manualLeadSchema = z.object({
   phone: z.string().trim().min(6, "Escribe un teléfono válido").max(40),
   email: z.string().trim().email("Correo inválido").max(160).optional().or(z.literal("")),
   city: z.string().trim().max(120).optional(),
-  projectType: z.enum(["RESIDENTIAL", "COMMERCIAL", "PUBLIC", "HOSPITALITY", "OTHER"]).optional(),
+  projectType: z.enum(PROJECT_TYPES).optional(),
   service: z.string().trim().max(160).optional(),
   space: z.string().trim().max(160).optional(),
   areaM2: z.coerce.number().int().positive().max(1_000_000).optional(),

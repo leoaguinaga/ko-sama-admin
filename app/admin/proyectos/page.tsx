@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from "@/lib/constants";
+import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS, PROJECT_TYPES } from "@/lib/constants";
 import type { ProjectStatus, ProjectType } from "@/lib/generated/prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -28,7 +28,7 @@ export default async function ProyectosPage({
       ? (sp.status as ProjectStatus)
       : undefined;
   const typeFilter =
-    sp.type && ["RESIDENTIAL", "COMMERCIAL", "PUBLIC", "HOSPITALITY", "OTHER"].includes(sp.type)
+    sp.type && (PROJECT_TYPES as readonly string[]).includes(sp.type)
       ? (sp.type as ProjectType)
       : undefined;
 
@@ -137,8 +137,7 @@ export default async function ProyectosPage({
                     <td className="px-4 py-3">
                       <div>{p.location}</div>
                       <div className="text-xs text-muted-foreground">
-                        {p.year}
-                        {p.areaM2 ? ` · ${p.areaM2} m²` : ""}
+                        {[p.year, p.areaM2 ? `${p.areaM2} m²` : null].filter(Boolean).join(" · ") || "—"}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{p._count.images}</td>

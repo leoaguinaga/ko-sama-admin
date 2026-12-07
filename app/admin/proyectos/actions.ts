@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { slugify } from "@/lib/constants";
+import { PROJECT_TYPES, slugify } from "@/lib/constants";
 import { deleteR2Object } from "@/lib/r2";
 import { triggerSiteRebuild } from "@/lib/revalidate";
 import type { ProjectStatus } from "@/lib/generated/prisma/client";
@@ -18,7 +18,7 @@ const projectSchema = z.object({
     .min(2)
     .max(160)
     .regex(/^[a-z0-9-]+$/, "El slug solo puede tener letras minúsculas, números y guiones"),
-  type: z.enum(["RESIDENTIAL", "COMMERCIAL", "PUBLIC", "HOSPITALITY", "OTHER"]),
+  type: z.enum(PROJECT_TYPES),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
   featured: z.boolean().default(false),
   sortOrder: z.coerce.number().int().min(0).default(0),
@@ -26,7 +26,7 @@ const projectSchema = z.object({
   location: z.string().trim().min(2, "Indica la ubicación").max(160),
   lat: z.coerce.number().min(-90).max(90).optional().nullable(),
   lng: z.coerce.number().min(-180).max(180).optional().nullable(),
-  year: z.coerce.number().int().min(1990).max(2100),
+  year: z.coerce.number().int().min(1950).max(2100).optional().nullable(),
   areaM2: z.coerce.number().int().positive().max(1_000_000).optional().nullable(),
   scope: z.string().trim().max(160).optional().nullable(),
   summary: z.string().trim().min(10, "Escribe un resumen breve").max(500),
@@ -63,7 +63,7 @@ function extractProjectForm(formData: FormData) {
     location: formData.get("location"),
     lat: parseOptionalNumber(formData.get("lat")),
     lng: parseOptionalNumber(formData.get("lng")),
-    year: formData.get("year"),
+    year: parseOptionalNumber(formData.get("year")),
     areaM2: parseOptionalNumber(formData.get("areaM2")),
     scope: String(formData.get("scope") ?? "").trim() || null,
     summary: formData.get("summary"),

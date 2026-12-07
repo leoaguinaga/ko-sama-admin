@@ -16,7 +16,15 @@ const nav = [
 
 async function CurrentUser() {
   const { user } = await requireSession();
-  return <span className="hidden text-muted-foreground sm:inline">{user.name}</span>;
+  return (
+    <Link
+      href="/admin/cuenta"
+      title="Mi cuenta"
+      className="max-w-40 truncate rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      {user.name}
+    </Link>
+  );
 }
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
